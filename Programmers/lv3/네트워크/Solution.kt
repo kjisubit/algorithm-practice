@@ -1,38 +1,32 @@
 // [네트워크]
 
-// 완전 탐색 필요 -> dfs
-
-// 프로세스
-// -- 노드 방문 후 완전 탐색 완료될 때마다 count++
+// 노드 순회
+// - 탐색 완료 시 count
+// - 한 번 방문한 노드는 기록하도록
 
 class Solution {
     fun solution(n: Int, computers: Array<IntArray>): Int {
-        var count = 0
-        val isVisited = BooleanArray(n)
+        val visitLog = BooleanArray(n)
 
-        for (c in computers.indices) {
-            if (isVisited[c]) continue
-            visitNetwork(c, computers, isVisited)
+        var count = 0
+        for (nodeIndex in computers.indices) {
+            if (visitLog[nodeIndex]) continue
+
+            val computer = computers[nodeIndex]
+            visitGraph(nodeIndex, computers, visitLog)
             count++
         }
 
         return count
     }
 
-    private fun visitNetwork(c: Int, computers: Array<IntArray>, isVisited: BooleanArray) {
-        val ad = ArrayDeque<Int>()
-        ad.addLast(c)
+    private fun visitGraph(nodeIndex: Int, computers: Array<IntArray>, visitLog: BooleanArray) {
+        visitLog[nodeIndex] = true
+        val node = computers[nodeIndex]
 
-        while (ad.isNotEmpty()) {
-            val top = ad.removeLast()
-
-            if (isVisited[top]) continue
-            isVisited[top] = true
-
-            for (i in computers[top].indices) {
-                if (computers[top][i] == 0) continue
-                ad.addLast(i)
-            }
+        for (i in node.indices) {
+            if (visitLog[i]) continue
+            if (node[i] == 1) visitGraph(i, computers, visitLog)
         }
     }
 }
