@@ -1,3 +1,5 @@
+// [교점에 별 만들기]
+
 // 클래스 1
 // -- 좌표 표현
 // -- 멤버 (x, y)
@@ -23,66 +25,51 @@ class Solution {
         val points = mutableListOf<Point>()
         for (i in 0 until line.size) {
             for (j in i + 1 until line.size) {
-                val point = getIntersection(
-                    line[i][0].toLong(),
-                    line[i][1].toLong(),
-                    line[i][2].toLong(),
-                    line[j][0].toLong(),
-                    line[j][1].toLong(),
-                    line[j][2].toLong()
+                val point = getCrossPoint(
+                    line[i][0].toLong(), line[i][1].toLong(), line[i][2].toLong(),
+                    line[j][0].toLong(), line[j][1].toLong(), line[j][2].toLong()
                 )
-                point?.let { points.add(point) }
+                if(point != null) points.add(point)
             }
         }
 
         val minPoint = getMinPoint(points)
         val maxPoint = getMaxPoint(points)
-
-        return buildArray(minPoint, maxPoint, points)
+        val board = drawBoard(minPoint, maxPoint, points)
+        return board
     }
 
-    private fun getIntersection(a: Long, b: Long, e: Long, c: Long, d: Long, f: Long): Point? {
+    private fun getCrossPoint(a: Long, b: Long, e: Long, c: Long, d: Long, f: Long): Point? {
         val x = (b * f - e * d).toDouble() / (a * d - b * c)
         val y = (e * c - a * f).toDouble() / (a * d - b * c)
-        if (x % 1 == 0.0 && y % 1 == 0.0) return Point(x.toLong(), y.toLong())
-        return null
+        if (x % 1 != 0.0 || y % 1 != 0.0) return null
+        return Point(x.toLong(), y.toLong())
     }
 
     private fun getMinPoint(points: List<Point>): Point {
-        var minX = Long.MAX_VALUE
-        var minY = Long.MAX_VALUE
-
-        points.forEach {
-            if (it.x < minX) minX = it.x
-            if (it.y < minY) minY = it.y
-        }
+        var minX = points.minOf { it.x }
+        var minY = points.minOf { it.y }
 
         return Point(minX, minY)
     }
 
     private fun getMaxPoint(points: List<Point>): Point {
-        var maxX = Long.MIN_VALUE
-        var maxY = Long.MIN_VALUE
-
-        points.forEach {
-            if (it.x > maxX) maxX = it.x
-            if (it.y > maxY) maxY = it.y
-        }
+        var maxX = points.maxOf { it.x }
+        var maxY = points.maxOf { it.y }
 
         return Point(maxX, maxY)
     }
 
-    private fun buildArray(minPoint: Point, maxPoint: Point, points: List<Point>): Array<String> {
+    private fun drawBoard(minPoint: Point, maxPoint: Point, points: List<Point>): Array<String> {
         val width = (maxPoint.x - minPoint.x + 1).toInt()
         val height = (maxPoint.y - minPoint.y + 1).toInt()
-
         val board = Array<CharArray>(height) { CharArray(width) { '.' } }
+
         points.forEach {
             val x = (it.x - minPoint.x).toInt()
-            val y = (maxPoint.y - it.y).toInt()
+            val y = (height - 1 - (it.y - minPoint.y)).toInt()
             board[y][x] = '*'
         }
-
         return board.map { it.joinToString("") }.toTypedArray()
     }
 }
